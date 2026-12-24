@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>محاكي العناية الفائقة — محمد جلال النفاتي</title>
+<meta name="claude:search" content="محاكي ثلاثي الأبعاد لغرفة العناية الفائقة يركز على مكافحة العدوى. تدور المشهد وتضغط على الغرف والأجهزة لقراءة تعريف كل عنصر ودوره.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dfe9ea;--card:#fff;--ink:#10313a;--acc:#0a7d77;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f2228;--card:#17323a;--ink:#e6f3f2;--acc:#4fd0c5}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f2228;--card:#17323a;--ink:#e6f3f2;--acc:#4fd0c5}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:8px 12px}h1{font-size:1.1rem;margin:0}header p{margin:0;font-size:.85rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px;flex:none}
+button{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:6px;padding:4px 10px;white-space:nowrap}
+#v{flex:1;min-height:0;touch-action:none}canvas{display:block}
+#info{background:var(--card);border-top:3px solid var(--acc);padding:8px 14px;min-height:5.2em;max-height:28%;overflow:auto;line-height:1.6}
+#info b{color:var(--acc);display:block}
+#cmd{display:flex;gap:6px;padding:6px 12px}#cmd input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--acc);border-radius:6px;background:var(--card);color:var(--ink)}
+</style>
+</head>
+<body>
+<header><h1>محاكي العناية الفائقة لمكافحة العدوى</h1><p>إعداد: محمد جلال النفاتي</p><p id="st"></p></header>
+<nav id="nav"></nav>
+<div id="v"></div>
+<div id="cmd"><input id="q" aria-label="أمر للممرضة" placeholder="مثال: عقمي يديك ثم روحي لسرير 3"><button id="go">نفّذ</button></div>
+<div id="info" aria-live="polite"><b>اضغط على أي شي</b>اسحب لتدوير المشهد، وقرّب بإصبعين أو بعجلة الفأرة.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const info=document.getElementById('info'),v=document.getElementById('v');
+if(!window.THREE){info.textContent='تعذر تحميل مكتبة العرض. تأكد من الاتصال وأعد فتح الصفحة.'}else{
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,300),R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));v.appendChild(R.domElement);
+S.add(new THREE.HemisphereLight(0xffffff,0x667777,.85));const L=new THREE.DirectionalLight(0xffffff,.45);L.position.set(8,20,10);S.add(L);
+const mats={},M=c=>mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:.08}));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+function box(p,w,h,d,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);p.add(m);return m}
+function cyl(p,r,h,c,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),M(c));m.position.set(x,y,z);p.add(m);return m}
+function ball(p,r,c,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),M(c));m.position.set(x,y,z);p.add(m);return m}
+function item(n,d,x=0,z=0,p=S){const g=new THREE.Group();g.position.set(x,0,z);g.userData={n,d};p.add(g);return g}
+function label(t,x,y,z,s=1){const c=document.createElement('canvas');c.width=512;c.height=96;const k=c.getContext('2d');k.fillStyle='#10313a';k.fillRect(0,0,512,96);k.fillStyle='#fff';k.font='bold 46px Tajawal,Tahoma';k.textAlign='center';k.textBaseline='middle';k.direction='rtl';k.fillText(t,256,50);const p=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));p.scale.set(3.2*s,.6*s,1);p.position.set(x,y,z);S.add(p);return p}
+
+const floor=item('أرضية العناية','أرضية ملساء بلا فواصل تتحمل المطهرات. تنظف يومياً على الأقل، وفوراً عند أي انسكاب.');box(floor,20,.2,31,0xc9d6d6,0,-.1,-1.5);
+const wall=(w,d,x,z)=>box(S,w,1.4,d,0xe8e1cf,x,.7,z);
+wall(.2,31,-10,-1.5);wall(.2,31,10,-1.5);wall(20,.2,0,-17);wall(7,.2,-6.5,14);wall(7,.2,6.5,14);
+[14,8,2].forEach(z=>{wall(6,.2,-7,z);wall(6,.2,7,z)});
+[[13.3,1.4],[9.3,2.6],[3.3,2.6]].forEach(a=>{wall(.2,a[1],-4,a[0]);wall(.2,a[1],4,a[0])});
+const tc=document.createElement('canvas');tc.width=tc.height=64;const tk=tc.getContext('2d');tk.fillStyle='#cdd0ce';tk.fillRect(0,0,64,64);tk.strokeStyle='#b4c0c0';tk.lineWidth=2;tk.strokeRect(0,0,64,64);const tx=new THREE.CanvasTexture(tc);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(16,25);
+
+function room(n,d,x,z,w,dp,c){const g=item(n,d,x,z);box(g,w,.04,dp,c,0,.03,0);label(n,x,2.2,z);return g}
+const wc=room('دورة المياه','مصدر محتمل للجراثيم المعوية. تنظف وتطهر بأدوات خاصة بها، وتغسل اليدين بعدها دائماً.',7,11,5.8,5.8,0xa9d0e8);
+cyl(wc,.5,.7,0xffffff,1.8,.35,0);box(wc,.4,1,1,0xffffff,2.5,.5,0);box(wc,.8,.2,.6,0xffffff,0,.9,-1.6);
+const st=room('مخزن مواد العناية','للمستلزمات النظيفة فقط. الرفوف مرتفعة عن الأرض، والأقدم صلاحية يستخدم أولاً.',7,5,5.8,5.8,0xe8dfb0);
+for(let i=0;i<3;i++){const z=-1.2+i*1.2;box(st,1,.08,1,0x777777,2,.5,z);box(st,1,.08,1,0x777777,2,1.2,z);box(st,.7,.4,.7,0x2f80c0,2,.75,z);box(st,.7,.4,.7,0xffffff,2,1.45,z)}
+const rest=room('غرفة الراحة','استراحة الطاقم. يخلع الرداء الواقي والقفازات قبل دخولها، وتغسل اليدين.',-7,11,5.8,5.8,0xd6c3e6);
+box(rest,1,.6,3.4,0x6b5b95,-2.2,.3,0);cyl(rest,.8,.7,0x9b7653,0,.35,0);
+room('التعقيم وإعادة المعالجة','المسار في اتجاه واحد: المتسخ (أحمر) ثم التعقيم ثم النظيف (أخضر). لا يرجع النظيف إلى منطقة المتسخ.',-7,5,5.8,5.8,0xbfd9c4);
+const sink=(n,d,x,z)=>{const g=item(n,d,x,z);box(g,1,.9,1.2,0xdfe3e6,0,.45,0);box(g,.7,.1,.8,0x3aa0d8,0,.95,0);cyl(g,.06,.5,0xb8c0c4,-.35,1.15,0);box(g,.06,.8,.6,0xbfd8e6,-.5,1.8,0);box(g,.16,.4,.25,0xffffff,-.45,1.55,.55);return g};
+box(sink('حوض غسل الأدوات (متسخ)','تنظف الأدوات من المواد العضوية قبل التعقيم، لأن بقاياها تمنع وصول البخار. يلبس قفاز سميك ومريلة وواقي وجه.',-9,7),1,.04,1.2,0xc0392b,1.1,.06,0);
+const ac=item('الأوتوكلاف','تعقيم بالبخار تحت الضغط، مثلاً 121°م لمدة 15 إلى 30 دقيقة أو 134°م لمدة 3 إلى 4 دقائق حسب الحمولة. تتابع المؤشرات الكيميائية والحيوية.',-9,4.8);
+box(ac,1.3,.7,1.4,0xaeb6ba,0,.35,0);box(ac,1.25,.8,1.3,0xf4f4f0,0,1.1,0);box(ac,.05,.25,.35,0x2f80c0,.66,1.3,.4);cyl(ac,.45,.1,0x333333,.68,.8,0).rotation.z=Math.PI/2;
+const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12),new THREE.MeshBasicMaterial({color:0xff3b30}));lamp.position.set(.5,1.5,.5);ac.add(lamp);
+const cl=item('رف الأدوات المعقمة (نظيف)','تحفظ العبوات جافة وسليمة، بعيداً عن رذاذ الأحواض. العبوة المبللة أو الممزقة تعتبر غير معقمة.',-9,3);
+box(cl,1,1.2,1,0x2e9e5b,0,.6,0);box(cl,.8,.3,.8,0xffffff,0,1.35,0);
+const sl=item('فتحة التخلص من الفضلات العضوية','لسوائل وإفرازات المرضى. يسكب ببطء وعلى ارتفاع منخفض لمنع الرذاذ، مع قفاز وواقي وجه، ثم تطهر.',-5.2,3);
+box(sl,1.1,.8,1.1,0x8c969c,0,.4,0);cyl(sl,.38,.05,0x222222,0,.82,0);
+
+[['حاوية النفايات العامة','للنفايات غير الملوثة.',0x222222,4.8],['حاوية إعادة التدوير','للمواد النظيفة القابلة لإعادة التدوير فقط.',0x2467b5,5.7],['حاوية النفايات المعدية','للنفايات الملوثة بالدم وسوائل الجسم.',0xf1c40f,6.6]].forEach(a=>{const g=item(a[0],a[1],a[3],1);box(g,.65,.85,.6,a[2],0,.43,0);box(g,.72,.1,.66,a[2],0,.9,0)});
+const red=item('الخط الأحمر','يفصل الخدمات عن منطقة المرضى. عبوره يتطلب نظافة اليدين والالتزام بالزي ومعدات الوقاية المطلوبة.',0,1.4);box(red,19.8,.08,.45,0xd62828,0,.05,0);label('الخط الأحمر',0,.9,1.4,.7);
+const HW='غسل اليدين بالماء والصابون 40 إلى 60 ثانية، خاصة عند اتساخهما أو بعد التعامل مع المطثية العسيرة.';
+sink('حوض اليدين عند الباب الداخلي',HW,3.2,.4);sink('حوض اليدين بعد السرير الثاني',HW,-9.3,-10);
+const door=item('الباب الداخلي','مدخل منطقة المرضى. يبقى الدخول مقتصراً على من له حاجة.',0,.9);box(door,.2,2,.2,0x0a7d77,-2.4,1,0);box(door,.2,2,.2,0x0a7d77,2.4,1,0);box(door,5,.2,.2,0x0a7d77,0,2,0);
+
+const waves=[],bellows=[],beds={};
+[-1,1].forEach(s=>[-2.5,-7.5,-12.5].forEach((z,i)=>{const n=(s<0?i:i+3)+1,x=s*7,k=-s;
+const bed=item('سرير العناية '+n,'رأس السرير مرفوع 30 إلى 45 درجة للوقاية من التهاب الرئة المرتبط بجهاز التنفس. تطهر حواجزه عدة مرات يومياً.',x,z);
+box(bed,2.6,.25,1,0x8d969b,0,.35,0);box(bed,3,.2,1.5,0xf1ede2,0,.62,0);
+[-1.3,1.3].forEach(a=>[-.6,.6].forEach(b=>cyl(bed,.15,.12,0x333333,a,.15,b).rotation.x=Math.PI/2));
+box(bed,.16,.8,1.55,0xf1ede2,k*1.55,.85,0);box(bed,.18,.25,1.1,0x6f96c4,k*1.55,.95,0);[-.76,.76].forEach(b=>box(bed,1,.3,.08,0x6f96c4,-k*.7,.9,b));
+if(z!=-2.5&&!(s<0&&z==-12.5))box(S,2,1.7,.06,0x8fc4bd,s*8.8,1.15,z+2.5);
+box(bed,3,.2,1.4,0xffffff,0,.8,0);box(bed,1.8,.12,1.42,0xdfe8f2,k*.55,.95,0);box(bed,.5,.2,1,0xf4f1ff,-k*1.1,1.02,0);const pt=new THREE.Group();bed.add(pt);ball(pt,.27,0xd9a679,-k*1.05,1.3,0);ball(pt,.28,0x3b2a20,-k*1.13,1.36,0);
+box(pt,.8,.28,.7,0x9fd6c9,-k*.4,1.1,0);[-.2,.2].forEach(q=>cyl(pt,.12,1.3,0x6fb7c9,k*.6,1.05,q).rotation.z=Math.PI/2);
+const dot=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8),new THREE.MeshBasicMaterial());dot.position.set(x,3.35,z);S.add(dot);beds[n]={pt,dot,occ:true,h:(n-1)%3,iso:n==5};
+[-.45,.45].forEach(q=>{cyl(pt,.08,.9,0xd9a679,-k*.25,1.06,q).rotation.z=Math.PI/2;box(bed,1.9,.35,.05,0xc5ced3,k*.2,1.1,q*1.7)});box(bed,.12,1.1,1.6,0x6d7f88,-k*1.55,.8,0);cyl(bed,.04,.9,0xdff6ff,-k*.6,1.5,.3).rotation.z=1.1*k;
+cyl(bed,.03,2.3,0x99a3a8,-k*1.5,1.15,-.9);box(bed,.22,.38,.08,0xcfefff,-k*1.5,2.15,-.9);
+label('سرير '+n,x,2.8,z,.65);
+const mo=item('مونيتور العلامات الحيوية','يراقب القلب والأكسجين والضغط. شاشته وأسلاكه أسطح كثيرة اللمس وتطهر بين المرضى.',s*9.2,z-1);
+cyl(mo,.06,1.6,0x555555,0,.8,0);box(mo,.15,.8,1,0x111111,0,1.8,0);
+for(let j=0;j<12;j++)waves.push({m:box(mo,.04,.06,.06,0x39ff6a,k*.1,1.8,-.4+j*.07),j});
+const ve=item('جهاز التنفس الصناعي','يستخدم فلتر بكتيري وفيروسي وشفط مغلق. تفرغ مياه التكثيف بعيداً عن المريض.',s*9.1,z+1.1);
+box(ve,.8,1.1,.8,0xe0e0e0,0,.55,0);bellows.push(cyl(ve,.25,.5,0x3aa0d8,0,1.4,0));
+const pu=item('مضخات المحاليل والحقن','تطهر الأزرار والمنافذ. تفرك وصلة القسطرة بالمطهر قبل كل استعمال.',s*8.2,z-1.2);
+cyl(pu,.05,2,0x888888,0,1,0);[.9,1.25,1.6].forEach(y=>box(pu,.4,.25,.3,0xf2a93b,0,y,0));
+const gas=item('الأكسجين والشفط','مخارج الجدار. يغير وعاء الشفط ووصلاته بين المرضى.',s*9.8,z);
+box(gas,.1,.35,3.2,0xf6f5ef,s*.12,1.6,0);[[0x2e9e5b,.3],[0xf1c40f,.7],[0xffffff,1.1],[0xc0392b,-.9]].forEach(a=>box(gas,.08,.16,.16,a[0],0,1.6,a[1]));
+cyl(gas,.14,.1,0x2e9e5b,0,1.6,-.3).rotation.z=Math.PI/2;cyl(gas,.2,.45,0xbfe3f0,k*.2,1.2,.35);
+const hr=item('مطهر اليدين الكحولي','عند لحظات نظافة اليدين الخمس، بالفرك 20 إلى 30 ثانية.',s*5.3,z+.9);
+cyl(hr,.05,1,0x666666,0,.5,0);box(hr,.25,.45,.25,0x00b3a4,0,1.2,0);
+const wa=item('سلة النفايات المعدية','كيس أحمر أو أصفر حسب نظام المستشفى، بغطاء يفتح بالقدم.',s*5.3,z-.5);box(wa,.5,.7,.5,0xf1c40f,0,.35,0);box(wa,.56,.08,.56,0xd4a90c,0,.74,0);
+const sh=item('صندوق الأدوات الحادة','ترمى الإبرة فوراً دون إعادة تغطيتها، ويقفل الصندوق عند امتلاء ثلاثة أرباعه.',s*5.3,z-1.2);box(sh,.4,.55,.4,0xe67e22,0,.9,0);box(sh,.1,.7,.1,0x555555,0,.3,0)}));
+
+const tb=item('طاولة الخدمة المركزية','لتحضير المستلزمات على سطح نظيف ومطهر. لا توضع عليها عينات أو أدوات مستعملة.',0,-7.5);
+box(tb,2.4,.15,6,0x0a7d77,0,1,0);[[-1,-2.7],[1,-2.7],[-1,2.7],[1,2.7]].forEach(p=>box(tb,.15,1,.15,0x555555,p[0],.5,p[1]));
+[-2,0,2].forEach(z=>box(tb,.8,.3,1,0xffffff,0,1.23,z));label('طاولة الخدمة',0,2.3,-7.5,.8);
+
+const nu=item('الممرضة ميري','تنظف يديها قبل لمس المريض، وقبل الإجراء النظيف، وبعد التعرض لسوائل الجسم، وبعد لمس المريض، وبعد لمس محيطه.');
+cyl(nu,.35,1,0x1e3a66,0,1.1,0);cyl(nu,.25,.4,0xd9a679,0,1.85,0);box(nu,.52,.18,.52,0x7fd3e8,0,1.82,0);
+const legs=[-.17,.17].map(x=>box(nu,.2,.65,.2,0x172e52,x,.32,0));
+const arms=[-.44,.44].map(x=>box(nu,.14,.7,.16,0x1e3a66,x,1.22,0));box(nu,.3,.17,.06,0xeaf7ff,0,1.77,.25);[-.09,.09].forEach(x=>box(nu,.05,.05,.03,0x222222,x,1.92,.25));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:60});L.intensity=.55;
+S.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
+const tile=new THREE.Mesh(new THREE.PlaneGeometry(20,31),new THREE.MeshLambertMaterial({map:tx}));tile.rotation.x=-Math.PI/2;tile.position.set(0,.005,-1.5);tile.receiveShadow=true;floor.add(tile);
+nu.add(label('ميري',0,2.6,0,.4));S.children.filter(o=>o.isSprite&&o.parent!==nu);box(nu,.16,.2,.03,0xffffff,.14,1.35,.36);const gown=cyl(nu,.4,1.05,0xf4d03f,0,1.1,0);gown.visible=false;
+const cart=new THREE.Group();box(cart,2.4,.15,1,0xdde3e6,0,.8,0);box(cart,1.6,.3,.7,0x9fd6c9,0,1.05,0);ball(cart,.25,0xd9a679,-1,1.15,0);cart.rotation.y=Math.PI/2;cart.visible=false;S.add(cart);let trip=[];
+const stats={out:0,in:0,hh:0};
+function show(){for(const n in beds){const b=beds[n];b.pt.visible=b.occ;b.dot.visible=b.occ;b.dot.material.color.set(b.iso?0x8e44ad:[0xe74c3c,0xe67e22,0xf1c40f,0x2ecc71][Math.min(b.h,3)])}document.getElementById('st').textContent='خرجوا: '+stats.out+' | دخلوا: '+stats.in+' | مرات نظافة اليدين: '+stats.hh+' | البنفسجي = عزل'}
+let cur=[[1.9,-.4]],route=[],task=null,queue=[],auto=true,wait=0,dirty=false;
+const say=(h,d)=>{const b=document.createElement('b');b.textContent=h;info.replaceChildren(b,d)};
+const room2=(s,z,x,zz)=>[[s*1.9,z],[s*4.6,z],[x,zz]];
+const bedZ=n=>[-2.5,-7.5,-12.5][(n-1)%3],side=n=>n<4?-1:1;
+const T=(name,to,type)=>({name,to,type});
+const bedT=(n,type='care')=>({name:({care:'رعاية مريض سرير ',out:'خروج مريض سرير ',in:'دخول مريض إلى سرير '})[type]+n,to:()=>[[side(n)*1.9,bedZ(n)+1.7],[side(n)*6.8,bedZ(n)+1.7]],type,bed:n});
+const H='نظافة اليدين بالكحول: ';
+const bundles=[['حزمة VAP: رأس السرير 30 إلى 45 درجة','عناية الفم وشفط مغلق، وضغط الكفة 20 إلى 30 سم ماء','تقييم يومي لتخفيف التهدئة وإمكانية الفطام'],['حزمة CLABSI: فحص ضماد القسطرة المركزية وتاريخه','فرك وصلة القسطرة 15 ثانية وتركها تجف','هل ما زالت القسطرة ضرورية اليوم؟'],['حزمة CAUTI: كيس البول تحت المثانة وبعيد عن الأرض','نظام تصريف مغلق ووعاء خاص بكل مريض','هل ما زالت القسطرة البولية ضرورية؟']];
+let round=0;
+function plan(t){const b=beds[t.bed];if(t.type=='care'){if(!b.occ)return['السرير فارغ'];return[H+'قبل لمس المريض',b.iso?'احتياطات التلامس: رداء وقفازات قبل الاقتراب':'ارتداء القفازات حسب الحاجة',H+'قبل الإجراء النظيف',...bundles[round++%3],'تطهير الأسطح كثيرة اللمس','نزع معدات الوقاية في النفايات المعدية',H+'بعد المريض ومحيطه']}
+if(t.type=='out')return[H+'ثم رداء وقفازات','نقل المريض للخارج','جمع البياضات دون نفضها','تنظيف ثم تطهير من الأعلى للأسفل ومن النظيف للمتسخ','ترك المطهر زمن التلامس حتى يجف',H+'بعد نزع معدات الوقاية'];
+if(t.type=='in')return[H+'قبل الاستقبال','التأكد من تطهير السرير والأجهزة','استقبال المريض','مسحات الفرز MRSA وCRE حسب السياسة، والعزل عند الاشتباه',H+'بعد المريض'];
+if(t.type=='clean')return[t.name];if(t.type=='soil')return[H+'ثم ارتداء معدات الوقاية المناسبة',t.name,'نزع القفازات والتخلص منها',H+'بعد النزع'];return[H+'قبل التحضير',t.name]}
+function ride(n,leaving){const x=side(n)*1.9,z=bedZ(n),path=[[side(n)*5,z],[x,z],[x,0],[0,3],[0,13.5]];if(!leaving)path.reverse();cart.position.set(path[0][0],0,path[0][1]);trip=path.slice(1);cart.visible=true}
+const rub=()=>T('تعقيم اليدين بالكحول 20 إلى 30 ثانية',()=>cur,'clean');
+const tour=()=>[bedT(1),bedT(2),bedT(3),parse('ادوات'),parse('اوتوكلاف'),bedT(4),bedT(5),bedT(6),parse('غسل'),parse('طاوله')];
+function parse(s){const has=r=>r.test(s);const nums={'واحد':1,'اول':1,'اثنين':2,'تاني':2,'ثاني':2,'ثلاثه':3,'تلاته':3,'ثالث':3,'اربعه':4,'رابع':4,'خمسه':5,'خامس':5,'سته':6,'سادس':6};
+let n=+(s.match(/[1-6]/)||[0])[0];for(const w in nums)if(!n&&s.includes(w))n=nums[w];
+const near=()=>{const z=nu.position.z;let b=1,m=99;for(let i=1;i<7;i++){const d=Math.hypot(side(i)*6.8-nu.position.x,bedZ(i)-z);if(d<m){m=d;b=i}}return n||b};
+const at=(x,z)=>()=>[[side(x)*1.9,bedZ(x)+z],[side(x)*4.6,bedZ(x)+z]];
+if(has(/ابر|حاده/)){const b=near();return T('رمي الإبرة في صندوق الأدوات الحادة دون تغطيتها',at(b,-1.2),'soil')}
+if(has(/نفاي|قمامه|زباله/)){const b=near();return T('التخلص من النفايات المعدية',at(b,-.5),'soil')}
+if(has(/فضلات|سوايل|سوائل|افرازات/))return T('التخلص من الفضلات العضوية',()=>room2(-1,6,-5.2,4),'soil');
+if(has(/اوتوكلاف|تعقيم الادوات|عقم.*(ادوات|معدات)/))return T('تعقيم الأدوات في الأوتوكلاف',()=>room2(-1,6,-8,4.8),'soil');
+if(has(/(ادوات|معدات)/))return T('تنظيف الأدوات المتسخة',()=>room2(-1,6,-8,6.8),'soil');
+if(has(/غسل/))return T('غسل اليدين بالماء والصابون',()=>nu.position.z<-5?[[-1.9,-10],[-8.4,-10]]:[[1.9,-.4],[3.2,-.6]],'clean');
+if(has(/عقم|طهر|افرك/)&&has(/يد|ايد/))return rub();
+if(has(/خروج|خرج/))return bedT(near(),'out');if(has(/دخول|استقب|ادخل/)){const e=Object.keys(beds).find(i=>!beds[i].occ);return bedT(+e||near(),beds[+e]?'in':'care')}if(has(/سرير|مريض/))return bedT(near());
+if(has(/طاوله/))return T('تحضير المستلزمات على طاولة الخدمة',()=>[[-1.9,-7.5],[-1.55,-7.5]],'prep');
+if(has(/مخزن|مستلزمات/))return T('إحضار مستلزمات من المخزن',()=>room2(1,6,7.8,5),'prep');
+if(has(/راحه|استراح/))return T('الذهاب إلى غرفة الراحة',()=>room2(-1,11.6,-5.6,11),'soil');
+if(has(/حمام|دوره/))return T('الذهاب إلى دورة المياه',()=>room2(1,11.6,7.5,11.3),'soil')}
+function order(){const q=document.getElementById('q'),s=q.value.replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[١-٦]/g,d=>'١٢٣٤٥٦'.indexOf(d)+1).trim();if(!s)return;auto=true;move=true;
+if(/وقف|^قف/.test(s)){auto=false;queue=[];say('توقف','تكمل الممرضة مشوارها الحالي وتقف.')}else if(/جوله|مرور/.test(s)){queue=tour()}else{const list=s.split(/ثم|وبعدين|،|,/).map(parse).filter(Boolean);if(!list.length){say('ما فهمتش الأمر','جرب: اغسلي يديك، عقمي يديك، سرير 4، عقمي الأدوات، ارمي الإبرة، الفضلات، المخزن، الطاولة، جولة، قف.');return}queue=list;wait=0;say('تم استلام الأمر',list.map(x=>x.name).join(' ثم '))}q.value=''}
+document.getElementById('go').onclick=order;document.getElementById('q').onkeydown=e=>{if(e.key=='Enter')order()};
+function arrive(){if(!task.steps){task.steps=plan(task);task.i=0}
+if(task.i<task.steps.length){const s=task.steps[task.i++];if(s.startsWith(H)||task.type=='clean')stats.hh++;if(/رداء/.test(s))gown.visible=!!(task.type!='care'||beds[task.bed].iso);if(/نزع/.test(s))gown.visible=false;
+const b=beds[task.bed];if(s=='نقل المريض للخارج'&&b.occ){b.occ=false;b.iso=false;stats.out++;ride(task.bed,true)}if(s=='استقبال المريض'&&!b.occ)ride(task.bed,false);
+say('ميري: '+task.name+' ('+task.i+'/'+task.steps.length+')',s);show();wait=2.4;return}
+const n=task.bed,b=beds[n];gown.visible=false;
+if(task.type=='care'&&b.occ&&++b.h>=3)queue.unshift(bedT(n,'out'));
+if(task.type=='out')queue.splice(2,0,bedT(n,'in'));
+if(task.type=='in'&&!b.occ){b.occ=true;b.h=0;stats.in++;b.iso=stats.in%3==0}
+show();task=null;wait=.5}
+function step(dt){if(wait>0){wait-=dt;return false}if(!task){if(!queue.length&&auto)queue=tour();task=queue.shift();if(!task)return false;task.steps=null;const d=task.to();route=[];if(d!==cur){route=cur.slice().reverse();const a=cur[0],b=d[0];if(a[0]!==b[0])route.push([a[0],0],[b[0],0]);route.push(...d);cur=d}if(!auto)say('الممرضة الآن',task.name)}
+if(!route.length){arrive();return false}const p=nu.position,[x,z]=route[0],dx=x-p.x,dz=z-p.z,len=Math.hypot(dx,dz),m=dt*3;if(len<=m){p.set(x,0,z);route.shift()}else{p.x+=dx/len*m;p.z+=dz/len*m;nu.rotation.y=Math.atan2(dx,dz)}return true}
+
+show();let follow=false,th=0,ph=.75,r=36,tg=new THREE.Vector3(0,0,-1),move=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nav=document.getElementById('nav'),btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);nav.appendChild(b)};
+[['كل العناية',0,-1,36],['المدخل والخدمات',0,8,21],['التعقيم',-7,5,11],['الأسرّة',0,-7.5,24]].forEach(a=>btn(a[0],()=>{follow=false;tg.set(a[1],0,a[2]);r=a[3];th=0}));btn('تابع ميري',()=>{follow=true;r=11});
+btn(move?'أوقف الحركة':'شغّل الحركة',b=>{move=!move;b.textContent=move?'أوقف الحركة':'شغّل الحركة'});
+
+const P=new Map();let drag=0,gap=0;const el=R.domElement,ray=new THREE.Raycaster();
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==1)drag=0;gap=0};
+el.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);drag+=Math.abs(dx)+Math.abs(dy);
+if(P.size==1){th-=dx*.006;ph=Math.min(1.4,Math.max(.15,ph-dy*.005))}else{const [a,b]=[...P.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap&&g)r=Math.min(70,Math.max(6,r*gap/g));gap=g;drag=99}};
+el.onpointercancel=e=>P.delete(e.pointerId);
+el.onpointerup=e=>{P.delete(e.pointerId);if(drag>8)return;const q=el.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-q.left)/q.width*2-1,y:1-(e.clientY-q.top)/q.height*2},C);
+for(const h of ray.intersectObjects(S.children,true)){let o=h.object;while(o&&!o.userData.n)o=o.parent;if(o){const b=document.createElement('b');b.textContent=o.userData.n;info.replaceChildren(b,o.userData.d);break}}};
+el.addEventListener('wheel',e=>{e.preventDefault();r=Math.min(70,Math.max(6,r*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
+new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight;R.setSize(w,h,false);el.style.width=w+'px';el.style.height=h+'px';C.aspect=w/h;C.updateProjectionMatrix()}).observe(v);
+
+let t=0,last=0;nu.position.set(1.9,0,-.4);
+(function loop(now=0){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+if(move){t+=dt;const w=step(dt);legs.forEach((l,i)=>l.position.z=w?Math.sin(t*9+i*Math.PI)*.18:0);arms.forEach((a,i)=>a.rotation.x=w?Math.sin(t*9+i*Math.PI)*.5:(task===null&&wait>0?-1+Math.sin(t*14+i*Math.PI)*.15:0))}
+waves.forEach(w=>{const p=(w.j/12+t*.8)%1;w.m.position.y=1.8+(p>.4&&p<.55?.25:Math.sin(p*12)*.03)});
+bellows.forEach(b=>b.scale.y=1+Math.sin(t*1.8)*.35);lamp.visible=Math.sin(t*4)>0;
+if(move&&trip.length){const p=cart.position,[x,z]=trip[0],dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz),m=dt*3.5;if(l<=m){p.set(x,0,z);trip.shift();if(!trip.length)cart.visible=false}else{p.x+=dx/l*m;p.z+=dz/l*m;cart.rotation.y=Math.atan2(dx,dz)+Math.PI/2}}
+if(follow)tg.set(nu.position.x,0,nu.position.z);const k=Math.max(1,.9/C.aspect);C.position.set(tg.x+r*k*Math.sin(ph)*Math.sin(th),r*k*Math.cos(ph),tg.z+r*k*Math.sin(ph)*Math.cos(th));C.lookAt(tg);R.render(S,C)})();
+}
+</script>
+</body>
+</html>
